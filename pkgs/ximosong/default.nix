@@ -1,24 +1,20 @@
 {
   lib,
+  callPackage,
   stdenvNoCC,
-  fetchurl,
   unzip,
 }:
 
-stdenvNoCC.mkDerivation (finalAttrs: {
+let
+  sources = callPackage ../../_sources/generated.nix { };
+in
+stdenvNoCC.mkDerivation {
   pname = "ximosong";
-  version = "1.0";
+  inherit (sources.ximosongDesktop) version;
 
   # 桌面 OTF 不随 git 仓库分发，只放在 Releases 里（每个字重约 11 MB）。
-  desktopSrc = fetchurl {
-    url = "https://github.com/okko10086/ximosong/releases/download/v${finalAttrs.version}/XimoSongSC-Desktop-4Weights-OTF.zip";
-    hash = "sha256-wmuIXcfxUBHBLZM4Gv9JiXX+J/1jEZ+0hx+quozE2pw=";
-  };
-
-  inkSrc = fetchurl {
-    url = "https://github.com/okko10086/ximosong/releases/download/v${finalAttrs.version}/XimoSongInkSC-Display-2Weights-OTF.zip";
-    hash = "sha256-GuKULdW28C77N0OIdwmlRzXJqndLMsOjH+xLUw5uNVY=";
-  };
+  desktopSrc = sources.ximosongDesktop.src;
+  inkSrc = sources.ximosongInk.src;
 
   nativeBuildInputs = [ unzip ];
 
@@ -53,4 +49,4 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     license = lib.licenses.ofl;
     platforms = lib.platforms.all;
   };
-})
+}

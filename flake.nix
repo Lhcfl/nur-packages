@@ -23,6 +23,12 @@
       # `nix flake check` 会构建这里所有项，所以它就是 CI 的入口。
       checks = forAllSystems packagesFor;
 
+      devShells = forAllSystems (system: {
+        default = (pkgsFor system).mkShellNoCC {
+          packages = [ (pkgsFor system).nvfetcher ];
+        };
+      });
+
       overlays.default = import ./overlay.nix;
     };
 }
